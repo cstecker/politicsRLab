@@ -21,8 +21,11 @@ Für die Offline-Einzeldatei `afd-ost-west-entwurf.html` nach Änderungen
    beantworten. Gerichtete Itemwerte, additive Teilskalenmittel, Minimumregel
    und Umrechnung auf 0–1 werden aus den Antworten nachvollziehbar berechnet.
 3. Paneldesign, Gewichtung, Fallauswahl und Grenzen kausaler Interpretation.
-4. Sieben Befundschritte: Verteilungen, hohe Werte, Altersgruppen, M1/M3-AME,
-   vier Einstellungstypen, jeweils mit Unsicherheit.
+4. Zwölf Befundschritte führen von der gemeinsamen Verteilung über den Vergleich
+   der Regionen und Altersgruppen zur Modellierung der AfD-Wahl. Die Beispiele
+   aus Christian Steckers BRD-Vorlesung „Wahlverhalten“ (2026, Folien 34–39)
+   bereiten auf die Logitkoeffizienten, die AME in M1 bis M3 und den direkten
+   Ost-West-Kontrast vor. Den Abschluss bilden vier Einstellungstypen.
 5. Explorer aller Unterdimensionen mit Altersauswahl, Verteilungen, Tabellen
    und CSV; drei Wissensfragen und Erwartungsvergleich.
 
@@ -94,7 +97,7 @@ Entscheidungen und Datenvertrag: analysis_brief.qmd.
 ## Abdeckung und Grenzen
 
 Vier Hauptabbildungen und Tabellen 1–3 inhaltlich erschlossen.
-M1/M3 im Lernpfad, M2 zusätzlich im Aggregatdownload. Alle Unterdimensionen
+M1, M2 und M3 im Lernpfad und im Aggregatdownload. Alle Unterdimensionen
 und Altersgruppen frei erkundbar. Modellkoeffizienten und Publikationsabgleich
 im Datenprojekt. Mplus-Messinvarianz und weitere Appendix-Regressionen
 nicht erneut geschätzt.

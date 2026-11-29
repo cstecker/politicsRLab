@@ -5,7 +5,8 @@ const LABELS = {
   anti_elitism: 'Anti-Elitismus', sovereignty: 'Volkssouveränität',
   ethnonationalism: 'Ethnonationalismus', xenophobia: 'Xenophobie'
 };
-const VIEWS = ['pop-distribution', 'nat-distribution', 'high', 'age', 'm1', 'm3', 'types'];
+const VIEWS = ['pop-total', 'pop-distribution', 'nat-distribution', 'high', 'age',
+  'vote-curve', 'linear-example', 'logit', 'm1', 'm3', 'contrast', 'types'];
 const TYPE_LABELS = ['Niedrig / niedrig', 'Hoch / niedrig', 'Niedrig / hoch', 'Hoch / hoch'];
 const fmt = (value, digits = 1) => Number(value).toLocaleString('de-DE', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 const pct = value => fmt(value * 100) + ' %';
@@ -91,12 +92,12 @@ function point(x, y, region) {
     ? '<circle class="west" cx="' + x + '" cy="' + y + '" r="4"/>'
     : '<path class="east" d="M ' + x + ' ' + (y - 5) + ' l 5 5 -5 5 -5 -5 Z"/>';
 }
-function dotPlot(rows, width, { domain = [0, 1], unit = 'Anteil (%)', effect = false } = {}) {
+function dotPlot(rows, width, { domain = [0, 1], unit = 'Anteil (%)', effect = false, contrast = false } = {}) {
   const groups = [...new Set(rows.map(r => r.label))];
-  const left = 46, right = width - 66, block = 83, top = 12;
+  const left = contrast ? 20 : 46, right = width - 66, block = contrast ? 62 : 83, top = 12;
   const bottom = groups.length * block + top, height = bottom + 48;
   const x = v => left + (v - domain[0]) / (domain[1] - domain[0]) * (right - left);
-  const ticks = effect ? [-.1, 0, .2, .4, .6] : [0, .25, .5, .75, 1];
+  const ticks = contrast ? [-.1, 0, .1, .2, .3] : effect ? [-.1, 0, .2, .4, .6] : [0, .25, .5, .75, 1];
   const valueText = value => effect ? fmt(value * 100) + ' Prozentpunkte' : pct(value);
   const desc = rows.map(r => r.label + ', ' + r.region + ': ' + valueText(r.estimate) +
     (effect ? ' je Skaleneinheit' : '') + '; 95%-Intervall ' + valueText(r.lower) + ' bis ' + valueText(r.upper)).join('. ');
@@ -110,13 +111,15 @@ function dotPlot(rows, width, { domain = [0, 1], unit = 'Anteil (%)', effect = f
     svg += '<rect x="0" y="' + (gy - 4) + '" width="' + width + '" height="19" fill="white"/>';
     svg += '<text class="row-title" x="0" y="' + (gy + 9) + '">' + esc(label) + '</text>';
     for (const r of rows.filter(r => r.label === label)) {
-      const y = gy + (r.region === 'West' ? 32 : 54), cls = colorClass(r.region);
-      svg += '<text x="0" y="' + (y + 4) + '" font-size="11" fill="' + (r.region === 'West' ? '#005aa9' : '#ad5423') + '">' + r.region + '</text>';
+      const y = gy + (contrast || r.region === 'West' ? 32 : 54);
+      const cls = contrast ? 'contrast' : colorClass(r.region);
+      const color = contrast ? '#374957' : r.region === 'West' ? '#005aa9' : '#ad5423';
+      if (!contrast) svg += '<text x="0" y="' + (y + 4) + '" font-size="11" fill="' + color + '">' + r.region + '</text>';
       svg += '<path class="' + cls + ' ci" d="M ' + x(r.lower) + ' ' + y + ' H ' + x(r.upper) +
         ' M ' + x(r.lower) + ' ' + (y - 3) + ' v 6 M ' + x(r.upper) + ' ' + (y - 3) + ' v 6"/>';
-      svg += point(x(r.estimate), y, r.region);
+      svg += contrast ? `<circle class="contrast" cx="${x(r.estimate)}" cy="${y}" r="4"/>` : point(x(r.estimate), y, r.region);
       svg += '<text class="value" text-anchor="end" x="' + (width - 1) + '" y="' + (y + 4) + '" fill="' +
-        (r.region === 'West' ? '#005aa9' : '#ad5423') + '">' + fmt(r.estimate * 100) + '</text>';
+        color + '">' + fmt(r.estimate * 100) + '</text>';
     }
   }
   return svg + '<text class="tick" text-anchor="middle" x="' + ((left + right) / 2) + '" y="' + (height - 3) + '">' + esc(unit) + '</text></svg>';
@@ -125,22 +128,29 @@ function distributionPlot(rows, width, measure) {
   const left = 36, right = width - 8, top = 38, bottom = 238, height = 294;
   const x = level => left + (level - .5) * (right - left) / 5;
   const y = share => bottom - share * (bottom - top);
-  const barWidth = Math.min(22, (right - left) / 5 * .3);
+  const series = [...new Set(rows.map(r => r.region))];
+  const barWidth = Math.min(24, (right - left) / 5 * .78 / series.length);
+  const barClass = region => region === 'Gesamt' ? 'pooled' : colorClass(region);
   const desc = LABELS[measure] + ', vollständige gewichtete Verteilung. ' +
     rows.map(r => 'Kategorie ' + r.level + ', ' + r.region + ': ' + pct(r.estimate)).join('. ');
   let svg = svgStart(width, height, desc);
-  svg += point(left + 3, 12, 'West') + '<text class="tick" x="' + (left + 15) + '" y="16">West</text>';
-  svg += point(left + 80, 12, 'Ost') + '<text class="tick" x="' + (left + 92) + '" y="16">Ost</text>';
+  for (const [i, region] of series.entries()) {
+    const lx = left + i * 65;
+    svg += '<rect class="' + barClass(region) + '" x="' + lx + '" y="7" width="8" height="10"/>' +
+      '<text class="tick" x="' + (lx + 12) + '" y="16">' + esc(region) + '</text>';
+  }
   for (const t of [0, .25, .5, .75, 1]) {
     svg += '<line class="grid" x1="' + left + '" x2="' + right + '" y1="' + y(t) + '" y2="' + y(t) + '"/>';
     svg += '<text class="tick" text-anchor="end" x="' + (left - 7) + '" y="' + (y(t) + 4) + '">' + (t * 100) + '</text>';
   }
   for (const r of rows) {
-    const cx = x(r.level) + (r.region === 'West' ? -barWidth / 2 : barWidth / 2);
-    svg += '<rect class="' + colorClass(r.region) + '" x="' + (cx - barWidth / 2 + 1) + '" y="' + y(r.estimate) +
+    const cx = x(r.level) + (series.indexOf(r.region) - (series.length - 1) / 2) * barWidth;
+    svg += '<rect class="' + barClass(r.region) + '" x="' + (cx - barWidth / 2 + 1) + '" y="' + y(r.estimate) +
       '" width="' + (barWidth - 2) + '" height="' + (bottom - y(r.estimate)) + '"><title>' +
       esc(r.region + ', Kategorie ' + r.level + ': ' + pct(r.estimate)) + '</title></rect>';
     svg += '<path class="ci" stroke="#1f2933" d="M ' + cx + ' ' + y(r.lower) + ' V ' + y(r.upper) + '"/>';
+    if (series.length === 1) svg += '<text class="tick" text-anchor="middle" x="' + cx +
+      '" y="' + (y(r.upper) - 6) + '">' + fmt(r.estimate * 100) + '</text>';
   }
   for (let level = 1; level <= 5; level++) {
     svg += '<text class="tick" text-anchor="middle" x="' + x(level) + '" y="258">' + level + '</text>';
@@ -151,6 +161,26 @@ function distributionPlot(rows, width, measure) {
 function tableHTML(rows, columns) {
   return '<table><thead><tr>' + columns.map(c => '<th scope="col">' + esc(c[1]) + '</th>').join('') +
     '</tr></thead><tbody>' + rows.map(r => '<tr>' + columns.map(c => '<td>' + esc(typeof c[2] === 'function' ? c[2](r[c[0]]) : r[c[0]]) + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
+}
+
+function lectureCurve(width) {
+  const values = [1, 2.7, 6.7, 15.4, 30.3];
+  const x = i => 34 + i * (width - 68) / 4;
+  const y = percent => 184 - percent * 3.6;
+  let svg = svgStart(width, 223, 'Folie 35. AfD-Wahlwahrscheinlichkeit nach Zustimmung, von 1 bis 5: 1,0 %, 2,7 %, 6,7 %, 15,4 %, 30,3 %.');
+  for (const tick of [0, 10, 20, 30, 40]) {
+    svg += `<line class="grid" x1="32" x2="${width - 18}" y1="${y(tick)}" y2="${y(tick)}"/>
+      <text class="tick" x="25" y="${y(tick) + 4}" text-anchor="end">${tick}</text>`;
+  }
+  const points = values.map((value, i) => x(i) + ',' + y(value)).join(' ');
+  svg += '<polyline points="' + points + '" fill="none" stroke="#465765" stroke-width="2"/>';
+  for (const [i, value] of values.entries()) {
+    svg += `<circle class="pooled" r="4" cx="${x(i)}" cy="${y(value)}"/>
+      <text class="row-title" x="${x(i)}" y="${y(value) - 9}" text-anchor="middle">${fmt(value)} %</text>
+      <text class="tick" x="${x(i)}" y="202" text-anchor="middle">${i + 1}</text>`;
+  }
+  return svg + '<text class="tick" x="4" y="17">Wahrscheinlichkeit der AfD-Wahl (%)</text>' +
+    '<text class="tick" x="' + width / 2 + '" y="220" text-anchor="middle">Zustimmung (1 = gering, 5 = hoch)</text></svg>';
 }
 
 if (typeof module !== 'undefined') module.exports = { minimumScore, constructIndex, scoreIndexItem, INDEX_CONSTRUCTS, INDEX_SCALES, toCSV, dotPlot, distributionPlot, VIEWS };
@@ -167,12 +197,17 @@ if (typeof document !== 'undefined') {
   }
   function viewConfig(key) {
     const all = data.prevalence.filter(r => r.age_group === 'all' && ['populism', 'nativism'].includes(r.measure));
-    if (key.endsWith('distribution')) {
+    if (key === 'pop-total' || key.endsWith('distribution')) {
       const measure = key.startsWith('pop') ? 'populism' : 'nativism';
-      const rows = data.distributions.filter(r => r.measure === measure);
+      const pooled = data.pooled.filter(r => r.measure === measure);
+      const regional = data.distributions.filter(r => r.measure === measure);
+      const rows = key === 'pop-total' ? pooled : measure === 'nativism' ? [...pooled, ...regional] : regional;
       return {
-        title: LABELS[measure] + ' in Ost und West', label: 'VERTEILUNG / ABBILDUNG 1',
-        caption: 'Alle fünf Indexkategorien. Balken: gewichtete Anteile; Linien: 95%-Intervalle. ' + nNote(measureRows(measure)),
+        title: key === 'pop-total' ? 'Populismus in der gesamten Stichprobe' : LABELS[measure] + ' nach Wohnregion',
+        label: key === 'pop-total' ? 'UNBEDINGTE VERTEILUNG' : 'BEDINGTE VERTEILUNG',
+        caption: (key === 'pop-total' ? 'Gemeinsamer Nenner: ' + fmt(pooled[0].n, 0) + ' gültige Fälle aus beiden Regionen.' :
+          'Jede Verteilung summiert sich für sich auf 100 %. ' + nNote(measureRows(measure))) +
+          ' Balken zeigen gewichtete Anteile, Striche die 95%-Konfidenzintervalle.',
         draw: width => distributionPlot(rows, width, measure)
       };
     }
@@ -189,16 +224,46 @@ if (typeof document !== 'undefined') {
         draw: width => dotPlot(rows.map(r => ({ ...r, label: LABELS[r.measure] + ' · ' + (r.age_group === 'under50' ? 'unter 50' : 'ab 50') })), width)
       };
     }
-    if (key === 'm1' || key === 'm3') {
-      const rows = data.ames.filter(r => r.model === key.toUpperCase());
+    if (key === 'vote-curve') return {
+      title: 'Wie ändert sich die Wahlwahrscheinlichkeit mit der Zustimmung?', label: 'VORLESUNG / FOLIE 35',
+      caption: 'Aussage „Es leben zu viele Ausländer in Deutschland“. Von „stimme überhaupt nicht zu“ (1) bis „stimme voll zu“ (5). Werte der Vorlesungsfolie, getrennt von den Indexmodellen der Studie.',
+      draw: lectureCurve
+    };
+    if (key === 'linear-example') return {
+      title: 'Ein Schritt auf der Skala oder ein Wechsel der Gruppe?', label: 'FIKTIVES RECHENBEISPIEL / FOLIEN 36–37',
+      caption: 'Vorhergesagte Wahlwahrscheinlichkeiten im fiktiven linearen Modell der Vorlesung. Lesen Sie für den Skalenschritt entlang einer Zeile und für den Gruppenvergleich innerhalb einer Spalte.',
+      draw: () => tableHTML([{group:'Männer', x2:'25 %', x3:'30 %'}, {group:'Frauen', x2:'15 %', x3:'20 %'}],
+        [['group', 'Gruppe'], ['x2', 'Ablehnung 2'], ['x3', 'Ablehnung 3']])
+    };
+    if (key === 'logit') {
+      const west = data.coefficients.filter(r => r.region === 'West');
+      const rows = west.map(r => {
+        const east = data.coefficients.find(e => e.region === 'Ost' && e.model === r.model && e.measure === r.measure);
+        const cell = estimate => fmt(estimate.estimate, 2) + ' (' + fmt(estimate.se, 2) + ')';
+        return {model:r.model, measure:LABELS[r.measure], west:cell(r), east:cell(east)};
+      });
       return {
-        title: key === 'm1' ? 'Populismus ohne Nativismus im Modell' : 'Populismus und Nativismus gemeinsam',
-        label: 'WEG B / ' + key.toUpperCase(),
+        title: 'Wie lesen Sie Tabelle 2?', label: 'LOGISTISCHE REGRESSION / FOLIE 38',
+        caption: 'Auszug aus den nachgerechneten Modellen. Koeffizient β auf der Logit-Skala, robuster Standardfehler in Klammern. Alle Modelle berücksichtigen sechs Kontrollmerkmale. ' + baseN,
+        draw: () => tableHTML(rows, [['model', 'Modell'], ['measure', 'Prädiktor'], ['west', 'West'], ['east', 'Ost']])
+      };
+    }
+    if (key === 'm1' || key === 'm3') {
+      const rows = data.ames.filter(r => key === 'm1' ? r.model !== 'M3' : r.model === 'M3');
+      return {
+        title: key === 'm1' ? 'Je eine Einstellung im Modell' : 'Populismus und Nativismus gemeinsam',
+        label: key === 'm1' ? 'WEG B / M1 UND M2' : 'WEG B / M3',
         caption: 'AME: durchschnittliche lokale Steigung in Prozentpunkten je 0–1-Skaleneinheit, kein diskreter Min–Max-Sprung. Linien: robuste 95%-Intervalle. ' + baseN,
-        draw: width => dotPlot(rows.map(r => ({ ...r, label: LABELS[r.measure] })), width,
+        draw: width => dotPlot(rows.map(r => ({ ...r, label: LABELS[r.measure] + (key === 'm1' ? ' · ' + r.model : '') })), width,
           { domain: [-.1, .65], unit: 'AME (Prozentpunkte / Skaleneinheit)', effect: true })
       };
     }
+    if (key === 'contrast') return {
+      title: 'Um wie viel steiler ist der Zusammenhang im Osten?', label: 'M3 / DIREKTER REGIONALVERGLEICH',
+      caption: 'Punkt: Differenz der AME. Linie: 95%-Konfidenzintervall der Differenz, geschätzt für unabhängige regionale Stichproben. Bei null sind die mittleren Steigungen gleich.',
+      draw: width => dotPlot(data.differences.map(r => ({ ...r, label: LABELS[r.measure], region: 'Ost minus West' })), width,
+        {domain: [-.15,.3], unit: 'Ost − West (Prozentpunkte / Skaleneinheit)', effect:true, contrast:true})
+    };
     return {
       title: 'Populismus / Nativismus: vier Typen', label: 'VORHERSAGEN / ABBILDUNG 4',
       caption: 'Gewichtete durchschnittliche Modellvorhersagen; Linien: robuste 95%-Intervalle. Typ jeweils für alle gesetzt, Kontrollen auf beobachteten Werten. ' + baseN,
@@ -211,7 +276,7 @@ if (typeof document !== 'undefined') {
     const config = viewConfig(VIEWS[activeView]);
     $('figure-title').textContent = config.title;
     $('figure-label').textContent = config.label;
-    $('figure-counter').textContent = String(activeView + 1).padStart(2, '0') + ' / 07';
+    $('figure-counter').textContent = String(activeView + 1).padStart(2, '0') + ' / ' + VIEWS.length;
     $('story-chart').innerHTML = config.draw(widthOf($('story-chart')));
     $('figure-caption').textContent = config.caption;
     document.querySelectorAll('.story-step').forEach((step, i) => step.classList.toggle('active', i === activeView));
@@ -405,9 +470,9 @@ if (typeof document !== 'undefined') {
   const steps = [...document.querySelectorAll('.story-step')];
   function onScroll() {
     const midpoint = window.innerHeight * .45;
-    const nearest = steps.map((step, i) => ({ i, distance: Math.abs(step.getBoundingClientRect().top - midpoint) }))
-      .sort((a, b) => a.distance - b.distance)[0];
-    if (nearest.i !== activeView) showView(nearest.i);
+    const next = steps.findIndex(step => step.getBoundingClientRect().top > midpoint);
+    const current = next < 0 ? steps.length - 1 : Math.max(0, next - 1);
+    if (current !== activeView) showView(current);
     const height = document.documentElement.scrollHeight - window.innerHeight;
     $('progress').style.width = (height > 0 ? window.scrollY / height * 100 : 0) + '%';
   }

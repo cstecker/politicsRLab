@@ -40,3 +40,10 @@
 @media(min-width:801px){.sticky-figure{max-height:calc(100svh - 95px);overflow-y:auto;top:80px;padding:22px}.sticky-figure h3{min-height:0;margin-bottom:15px}.figure-topline{margin-bottom:14px}.sticky-figure figcaption{font-size:11px;line-height:1.5}.figure-actions{margin-top:15px;padding-top:10px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 @media print{.chapter-nav,.button,.figure-actions,.end-actions{display:none}.scrolly{display:block}.sticky-figure{display:none}.story-step{min-height:0;opacity:1;padding:20px 0}.mobile-chart{display:block;break-inside:avoid}.section{padding:25px 0}.hero{padding:25px 0}.container{max-width:100%}details{display:block}.quiz{display:none}}
+.chart .pooled { fill: #566573; }
+.chart .contrast { stroke: #374957; }
+.chart circle.contrast { fill: #374957; }
+.story-step details { margin: 18px 0; padding: 12px 0; }
+.story-step details p { font-size: 15px; }
+#story-chart table, .mobile-plot table { font-variant-numeric: tabular-nums; }
+#story-chart th, #story-chart td, .mobile-plot th, .mobile-plot td { padding: 10px 5px; }

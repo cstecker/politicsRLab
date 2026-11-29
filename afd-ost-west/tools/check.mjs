@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const app = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
-const { minimumScore, constructIndex, scoreIndexItem, INDEX_CONSTRUCTS, INDEX_SCALES, toCSV, dotPlot, distributionPlot } = require('../site/app.js');
+const { minimumScore, constructIndex, scoreIndexItem, INDEX_CONSTRUCTS, INDEX_SCALES, toCSV, dotPlot, distributionPlot, VIEWS } = require('../site/app.js');
 const context = { window: {} };
 vm.runInNewContext(fs.readFileSync(path.join(app, 'site/study-data.js'), 'utf8'), context);
 const d = context.window.AFD_STUDY;
@@ -14,6 +14,23 @@ assert.equal(d.meta.recruited, 18561);
 assert.equal(d.meta.source_md5, '3972e80cecc842933fc157ae63590d83');
 assert.equal(d.prevalence.length, 42);
 assert.equal(d.distributions.length, 70);
+assert.equal(d.pooled.length, 10);
+assert.equal(d.coefficients.length, 8);
+for (const [measure, expectedN, high] of [['populism', 10618, 19.4], ['nativism', 18070, 28.8]]) {
+  const rows = d.pooled.filter(r => r.measure === measure);
+  assert.deepEqual(Array.from(rows, r => r.level), [1, 2, 3, 4, 5]);
+  assert.ok(Math.abs(rows.reduce((sum, r) => sum + r.estimate, 0) - 1) < 1e-9);
+  assert.equal(Number((rows.slice(3).reduce((s, r) => s + r.estimate, 0) * 100).toFixed(1)), high);
+  for (const row of rows) {
+    const regions = d.distributions.filter(r => r.level === row.level && r.measure === measure);
+    const weights = regions.reduce((sum, r) => sum + r.weighted_base, 0);
+    const sum = regions.reduce((total, r) => total + r.weighted_base * r.estimate, 0);
+    assert.ok(Math.abs(row.estimate - sum / weights) < 1e-9);
+    assert.equal(row.n, expectedN);
+    assert.ok(row.lower < row.estimate && row.estimate < row.upper);
+  }
+}
+assert.deepEqual(Array.from(d.coefficients.filter(r => r.model === 'M3'), r => +r.estimate.toFixed(2)), [.99, 3.36, .92, 3.60]);
 assert.equal(d.ames.length, 8);
 assert.equal(d.predictions.length, 8);
 assert.deepEqual(Array.from(d.flow, r => r.continuous_models), [7192, 1500]);
@@ -107,6 +124,7 @@ for (const width of [260, 540, 850]) {
   assert.ok(svg.includes('100</text>') && svg.includes('role="img"'));
 }
 const html = fs.readFileSync(path.join(app, 'site/index.html'), 'utf8');
+assert.deepEqual(Array.from(html.matchAll(/<article[^>]+data-view="([^"]+)"/g), match => match[1]), VIEWS);
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
 assert.equal(new Set(ids).size, ids.length);
 const js = fs.readFileSync(path.join(app, 'site/app.js'), 'utf8');

@@ -1630,5 +1630,173 @@ window.AFD_STUDY = {
       "missing": 433,
       "kish_n": 15926.565503366537
     }
+  ],
+  "pooled": [
+    {
+      "measure": "populism",
+      "level": 1,
+      "estimate": 0.04308641756121,
+      "n": 10618,
+      "region": "Gesamt",
+      "se": 0.001970632512922,
+      "lower": 0.03922360844002,
+      "upper": 0.0469492266824
+    },
+    {
+      "measure": "populism",
+      "level": 2,
+      "estimate": 0.2311649163199,
+      "n": 10618,
+      "region": "Gesamt",
+      "se": 0.004091444354408,
+      "lower": 0.2231449184424,
+      "upper": 0.2391849141975
+    },
+    {
+      "measure": "populism",
+      "level": 3,
+      "estimate": 0.5321257725431,
+      "n": 10618,
+      "region": "Gesamt",
+      "se": 0.004842513049084,
+      "lower": 0.5226335392359,
+      "upper": 0.5416180058504
+    },
+    {
+      "measure": "populism",
+      "level": 4,
+      "estimate": 0.169578496287,
+      "n": 10618,
+      "region": "Gesamt",
+      "se": 0.003641948285093,
+      "lower": 0.1624395949635,
+      "upper": 0.1767173976104
+    },
+    {
+      "measure": "populism",
+      "level": 5,
+      "estimate": 0.0240443972888,
+      "n": 10618,
+      "region": "Gesamt",
+      "se": 0.001486692223474,
+      "lower": 0.02113020184973,
+      "upper": 0.02695859272787
+    },
+    {
+      "measure": "nativism",
+      "level": 1,
+      "estimate": 0.1052583325737,
+      "n": 18070,
+      "region": "Gesamt",
+      "se": 0.002283021573118,
+      "lower": 0.1007833927578,
+      "upper": 0.1097332723896
+    },
+    {
+      "measure": "nativism",
+      "level": 2,
+      "estimate": 0.2590355686699,
+      "n": 18070,
+      "region": "Gesamt",
+      "se": 0.003259202332919,
+      "lower": 0.2526472215516,
+      "upper": 0.2654239157882
+    },
+    {
+      "measure": "nativism",
+      "level": 3,
+      "estimate": 0.3475087919526,
+      "n": 18070,
+      "region": "Gesamt",
+      "se": 0.003542445451658,
+      "lower": 0.3405652613334,
+      "upper": 0.3544523225718
+    },
+    {
+      "measure": "nativism",
+      "level": 4,
+      "estimate": 0.2078617398202,
+      "n": 18070,
+      "region": "Gesamt",
+      "se": 0.003018705285463,
+      "lower": 0.2019447898301,
+      "upper": 0.2137786898103
+    },
+    {
+      "measure": "nativism",
+      "level": 5,
+      "estimate": 0.0803355669836,
+      "n": 18070,
+      "region": "Gesamt",
+      "se": 0.002022095059577,
+      "lower": 0.07637206799604,
+      "upper": 0.08429906597116
+    }
+  ],
+  "coefficients": [
+    {
+      "region": "West",
+      "model": "M1",
+      "measure": "populism",
+      "estimate": 2.054346042536,
+      "se": 0.2333591450897,
+      "n": 7192
+    },
+    {
+      "region": "West",
+      "model": "M2",
+      "measure": "nativism",
+      "estimate": 3.53803499609,
+      "se": 0.1860074636563,
+      "n": 7192
+    },
+    {
+      "region": "West",
+      "model": "M3",
+      "measure": "populism",
+      "estimate": 0.9862094275613,
+      "se": 0.2475888742059,
+      "n": 7192
+    },
+    {
+      "region": "West",
+      "model": "M3",
+      "measure": "nativism",
+      "estimate": 3.3552296318,
+      "se": 0.1943879833868,
+      "n": 7192
+    },
+    {
+      "region": "Ost",
+      "model": "M1",
+      "measure": "populism",
+      "estimate": 2.253930269848,
+      "se": 0.3818011348276,
+      "n": 1500
+    },
+    {
+      "region": "Ost",
+      "model": "M2",
+      "measure": "nativism",
+      "estimate": 3.825957567185,
+      "se": 0.3707261100639,
+      "n": 1500
+    },
+    {
+      "region": "Ost",
+      "model": "M3",
+      "measure": "populism",
+      "estimate": 0.9165126461908,
+      "se": 0.429012238826,
+      "n": 1500
+    },
+    {
+      "region": "Ost",
+      "model": "M3",
+      "measure": "nativism",
+      "estimate": 3.603537902749,
+      "se": 0.3869609231962,
+      "n": 1500
+    }
   ]
 };

@@ -99,6 +99,18 @@ Desktop fixierte Grafik, mobil eigene Grafik im jeweiligen Textschritt.
 
 ## Befund und Grenzen
 
+Die Ergänzung zu Kapitel 04 folgt Christian Steckers Vorlesung „Wahlverhalten“
+(2026, Folien 34–39). Für die unbedingte Verteilung fasst der R-Export je
+Indexkategorie die regionalen Anteile mit ihren gültigen Gewichtssummen zusammen.
+Beim binären Kategorieindikator ergibt sich das t-Intervall des verwendeten
+Stata-aw-Verfahrens aus p ± t × √[p(1−p)/(n−1)]. Hier ist n die gemeinsame
+ungewichtete gültige Fallzahl. Regionale Anteile und Intervalle stammen aus der
+unveränderten Replikation. Die Kurve nach Zustimmung stammt von Folie 35.
+Die zwei Unterschiede im fiktiven linearen Modell folgen den Folien 36 und 37.
+Die Logitkoeffizienten und robusten Standardfehler der Einstellungsindizes
+werden aus `output/coefficients.csv` übernommen. Der Modellvergleich nutzt die
+regionalen AME und die separat berechneten Ost-minus-West-Kontraste.
+
 18/26 % hohe Populismuswerte und 28/35 % hohe Nativismuswerte reproduziert.
 Gemeinsame AME ca. .10/.12 für Populismus und .33/.48 für Nativismus.
 Höchste Typenvorhersage Ost rund ein Drittel. Beide Erklärungswege tragen bei,
