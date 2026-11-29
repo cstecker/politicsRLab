@@ -9,7 +9,7 @@ python tools/sync_brand.py
 python tools/build_teaching_hub.py
 ```
 
-Aus dem Projektstamm ausführen. Danach `outputs/teaching-hub/methodlab-entwurf.html` im Browser öffnen. Diese Dateifassung verlinkt das portable Wahlsystemlabor sowie die lokalen Quellen der räumlichen Modelle und des Umfragelabors sowie das portable Cordon-Scrollytelling. Mit Webserver stattdessen `outputs/teaching-hub/index.html` verwenden.
+Aus dem Projektstamm ausführen. Danach `outputs/teaching-hub/methodlab-entwurf.html` im Browser öffnen. Diese Dateifassung öffnet die sechs mitgelieferten Apps direkt von der Festplatte. Mit Webserver stattdessen `outputs/teaching-hub/index.html` verwenden.
 
 Öffentliches Paket für GitHub Pages:
 
@@ -17,7 +17,7 @@ Aus dem Projektstamm ausführen. Danach `outputs/teaching-hub/methodlab-entwurf.
 python tools/build_teaching_hub.py --public
 ```
 
-Ausgabe: `outputs/teaching-hub-public/`. Die Startseite führt zehn Angebote. Das Paket enthält Wahlsystemlabor, räumliche Modelle, Umfragelabor, Cordon-Scrollytelling und das [Bundestag-Scrollytelling](https://cstecker.github.io/politicsRLab/bundestag-scrollytelling/). Das separat betriebene Parteienlabor und die Colab-Notebooks sind verlinkt. Private Dozentenfunktionen und Antwortdaten werden nicht kopiert. Die Notebook-Inhalte sind verlinkter Bestand und wurden für diese Veröffentlichung nicht erneut inhaltlich geprüft.
+Ausgabe: `outputs/teaching-hub-public/`. Die Startseite führt elf Angebote. Das Paket enthält Wahlsystemlabor, räumliche Modelle, Umfragelabor, Cordon-Scrollytelling, [Bundestag-Scrollytelling](https://cstecker.github.io/politicsRLab/bundestag-scrollytelling/) und das [Scrollytelling zu Pesthy, Mader und Schoen](https://cstecker.github.io/politicsRLab/afd-ost-west/). Das separat betriebene Parteienlabor und die Colab-Notebooks sind verlinkt. Private Dozentenfunktionen und Antwortdaten werden nicht kopiert. Die Notebook-Inhalte sind verlinkter Bestand und wurden für diese Veröffentlichung nicht erneut inhaltlich geprüft.
 
 Die Veröffentlichung läuft über den bestehenden Workflow `.github/workflows/deploy-spatial-models-demo.yml`, jetzt mit dem Namen „Deploy MethodLab“. Es gibt ein gemeinsames Pages-Artefakt statt konkurrierender App-Deployments. Änderungen an Katalog, Gestaltung, statischen Apps oder Build-Hilfen auf `main` lösen den Workflow aus; manuelles Auslösen ist ebenfalls möglich.
 

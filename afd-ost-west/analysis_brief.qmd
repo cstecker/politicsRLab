@@ -1,0 +1,138 @@
+---
+title: "Analysebrief: Gleiche Einstellungen. Andere Wahl?"
+lang: de
+format:
+  html:
+    toc: true
+status: public_draft
+analysis_mode: replication
+---
+
+## Auftrag und Status
+
+Scrollytelling zur Studie von Pesthy, Mader & Schoen (2021), PVS 62, 69–91,
+[DOI 10.1007/s11615-020-00285-9](https://doi.org/10.1007/s11615-020-00285-9).
+Der Lernpfad folgt dem Artikel und seinem Originalanhang. Er beruht auf den
+Replikationsdaten der Autoren. Seit dem 29.11.2026 ist der Entwurf im MethodLab zugänglich.
+
+## Frage, Erwartungen und Kritik
+
+| Erklärungsweg | Erwartung | Einwand / Alternative |
+|---|---|---|
+| Verteilung | Populismus und Nativismus im Osten häufiger | Unterschiede verdecken breite Überlappung; Vollverteilungen zeigen |
+| Zusammenhang | Engere Assoziation mit AfD-Wahl im Osten | Region ist keine kausale Behandlung; Kontrollsätze unvollständig |
+| Beide Konstrukte | Nativismus stärkerer Prädiktor im gemeinsamen Modell | Keine exakte Zerlegung des Stimmenabstands behaupten |
+
+Eine kausale Ost-West-Zerlegung wäre ein neues Design. Entscheidung:
+Originalzielgrößen replizieren und ihre Grenzen erklären.
+
+## Zielgrößen und Messung
+
+Person als Einheit; 18.561 im Ausgangspanel, Wellen 1–8, Oktober 2016–Oktober 2017.
+Nativismus Welle 1, Populismus Welle 5, berichtete Zweitstimme Welle 8.
+Region nach Wohnort; Berlin laut Datenlabel West. Keine Sozialisationserhebung.
+
+Populismus: Mittel von je drei gerichteten Items für Homogenität, Anti-Elitismus,
+Volkssouveränität; Minimum verfügbarer Dimensionen. Nativismus: Mittel von drei
+Ethnonationalismus- und vier Xenophobieitems; Minimum verfügbarer Dimensionen.
+Verfügbare Items mitteln, ganz fehlend bleibt NA. Strengere Vollständigkeit wäre
+ein neuer Robustheitstest. Modelle kontinuierlich 0–1; Deskription originale
+Kategorien 1–5, hohe Werte 4/5. Typenvariable type2 verwendet eine Medianaufteilung,
+keine Gleichsetzung mit der Schwelle 4/5.
+
+Outcome wafd8: AfD versus andere gültige Parteistimme; Nichtwahl und fehlende
+Angaben nicht als Nicht-AfD zählen. Originalgewicht weight; 433 fehlende Gewichte
+bleiben fehlend, keine Kappung. M1–M3 identische vollständige Fälle: West 7.192,
+Ost 1.500. Kontrolliert: Geschlecht, Bildung, Alter, politisches Interesse,
+wirtschaftliche Lage und Stadt/Land. Typenmodell mit eigener originaler Fallregel.
+
+## Datenvertrag
+
+Führender Bestand:
+`Surveys/gles_panel/replications/pesthy_mader_schoen_2021` im Datenprojekt.
+
+| Inhalt | Datenprojekt | Lehrprojekt |
+|---|---|---|
+| Originalpaket 1.0, CC0 | src/, unverändert | Keine Kopie |
+| Originalanhang | codebooks/ | Quellenlink |
+| Herkunft und Prüfsummen | metadata/ | DOI und DTA-MD5 in Aggregatmetadaten |
+| R-Verarbeitung | scripts/import_pesthy.R, analyse_pesthy.R | tools/export_study.R liest nur Aggregate |
+| RDS, CSV und JSON | output/ | Nur story_aggregates als site/study-data.js |
+| Bericht | scripts/study_overview.qmd/html | Dieser Analysebrief und README |
+| Lernereingaben | Keine Erfassung | Nur Browser-Arbeitsspeicher, keine Übertragung |
+
+Das Paket enthält aufbereitete Original-Einzelfälle, keinen vollständigen
+GLES-Rohdatenexport ZA6804. Die vorgelagerte Bereinigungssyntax ist laut README
+nur auf Anfrage erhältlich. Die Replikation beginnt beim Autorenpaket.
+
+## Rekonstruktionsentscheidung
+
+nat_g1_r fehlt im DTA trotz Verwendung im Stata-Code.
+Die kategorisierte Variable als Ersatz würde die Originalmodelle verändern.
+Entscheidung: kontinuierlichen Index aus der mitgelieferten DAT-Datei rekonstruieren.
+
+Geprüft: 18.561 regionale Zeilenzuordnungen, alle erhaltenen kontinuierlichen
+Populismuswerte samt Missing-Muster, Ethnonationalismus-, Xenophobie- und
+Nativismuskategorien. Null Abweichungen, numerische Toleranz 10⁻⁶.
+Keine Personen-ID verfügbar; keine ID-Verknüpfung behaupten.
+Zentrale M3-Koeffizienten und Fallzahlen stimmen mit der Publikation überein.
+
+Dataverse registriert für den Tabelleneintrag die MD5 des ursprünglichen DTA,
+nicht der erzeugten TSV. DTA-MD5: 3972e80cecc842933fc157ae63590d83.
+Beide Formate unverändert erhalten; SHA-256-Manifest im Datenprojekt.
+
+## Analyse, Grafik und Robustheit
+
+- Vollverteilungen und alle Unterdimensionen; hohe Ausprägungen und Altersgruppen.
+- M1–M3: Logit-Scoregleichungen mit Originalgewichten; gewichtete AME,
+  robuste HC1-Sandwichkovarianz, Delta-Methode, 95%-Normalintervalle.
+- Typenvorhersagen: Typ für alle gesetzt, übrige Merkmale auf beobachteten Werten,
+  regional gewichtet gemittelt. Keine Individualprognosen.
+- Deskriptive Intervalle wie Stata ci means [aw], t-Referenz.
+- Zusatz: eigener Ost-West-AME-Kontrast mit Varianzsumme unabhängiger Regionen.
+- Separate ungewichtete M3-Sensitivität: qualitativer Kern bleibt erhalten.
+
+Grafikentscheidung nach Tufte/Healy: gemeinsame Skalen, Punkte mit Intervallen,
+Balken ab null, Anteile 0–100 %, alle Indexkategorien 1–5. West blau/Kreis,
+Ost braun/Raute, beide zusätzlich beschriftet. Keine Karte für diesen Gruppenvergleich.
+Desktop fixierte Grafik, mobil eigene Grafik im jeweiligen Textschritt.
+
+## Befund und Grenzen
+
+18/26 % hohe Populismuswerte und 28/35 % hohe Nativismuswerte reproduziert.
+Gemeinsame AME ca. .10/.12 für Populismus und .33/.48 für Nativismus.
+Höchste Typenvorhersage Ost rund ein Drittel. Beide Erklärungswege tragen bei,
+keiner erklärt alle Stimmen. AME sind lokale Steigungen, keine Min–Max-Sprünge.
+
+Quotenpanel und selektive Ausfälle, Messregeln, Itemauswahl und unbeobachtete
+Erklärungen begrenzen die Interpretation. Zeitliche Reihenfolge ist keine
+Randomisierung; Alter und Kohorte werden nicht kausal getrennt.
+Mplus-Messinvarianz und zusätzliche Appendix-Regressionen nicht erneut geschätzt.
+
+## Übung mit Originalitems (Ergänzung 11.11.2026)
+
+Die ursprünglichen fiktiven Dimensionsschieber wurden auf Nutzerwunsch durch
+die neun Populismusitems (Originalreihenfolge A–I) und sieben Nativismusitems
+aus dem Artikelanhang, S. 2–3, ersetzt. Skalenendpunkte werden wörtlich übernommen;
+im Anhang nicht ausformulierte Zwischenkategorien numerisch gezeigt.
+
+Die Übung richtet die Items gleich aus, verdichtet beide Siebenerskalen nach
+dem Originalmapping auf fünf Stufen, bildet additive Teilskalenmittel und
+anschließend das Minimum. Positives Politikeritem, kulturelle Anpassung und
+positive Islam-Aussage werden umgepolt. Gerichtete Werte, Summen, Mittelwerte,
+Minimum und Umrechnung auf 0–1 sind sichtbar.
+
+Didaktische Entscheidung: Teilskalen erst bei vollständigen Antworten ihrer
+Items, Gesamtindex erst bei vollständigem Konstrukt anzeigen. So wird eine
+unvollständige Antwortbatterie nicht als vollständige Messung dargestellt.
+Die abweichende Original-Missing-Regel bleibt erläutert und in der R-Replikation
+unverändert. Antworten bleiben ausschließlich im Browser-Arbeitsspeicher,
+getrennt von Studienaggregaten und deren Exporten; beide Konstrukte sind
+separat zurücksetzbar. Keine zusätzliche Erhebung oder Speicherung.
+
+## Reproduzierbarkeit und Review
+
+Datenprojekt: ANALYSIS_PROFILE.yml, Skripte, gerenderte Übersicht,
+Prüftabellen und sessionInfo.txt. Lehrprojekt: tools/export_study.R,
+tools/check.mjs und tools/build_standalone.py. Branding zentral synchronisiert.
+Browser- und Rechenprüfungen sowie Einschränkungen: README.md.

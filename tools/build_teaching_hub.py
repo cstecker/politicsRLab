@@ -53,6 +53,7 @@ def main():
     required_apps = {'spatial-models': ROOT / 'spatial-models-demo/site',
                      'wahlsystemlabor': ROOT / 'wahlsystemlabor/site',
                      'cordon-dilemma': ROOT / 'cordon-dilemma/site',
+                     'afd-ost-west': ROOT / 'afd-ost-west/site',
                      'bundestag-scrollytelling': ROOT / 'bundestag-scrollytelling/site',
                      'umfragelabor': ROOT / 'umfragelabor/site'}
     for name, source in required_apps.items():
@@ -69,16 +70,18 @@ def main():
     for name, app in required_apps.items():
         shutil.copytree(app, output / name, dirs_exist_ok=True)
     # Die gepackte App liegt eine Ebene höher als die lokale site/-Quelle.
-    cordon = output / 'cordon-dilemma'
-    cordon_index = cordon / 'index.html'
-    cordon_html = cordon_index.read_text(encoding='utf-8')
-    download_link = 'href="../tools/export_study.R"'
-    if download_link not in cordon_html:
-        raise ValueError('Erwarteter R-Download im Cordon-Scrollytelling fehlt.')
-    cordon_html = cordon_html.replace(download_link, 'href="./export_study.R"')
-    cordon_html = cordon_html.replace('class="wordmark" href="#main"', 'class="wordmark" href="../"')
-    cordon_index.write_text(cordon_html, encoding='utf-8')
-    shutil.copyfile(ROOT / 'cordon-dilemma/tools/export_study.R', cordon / 'export_study.R')
+    for name in ('cordon-dilemma', 'afd-ost-west'):
+        app_dir = output / name
+        index = app_dir / 'index.html'
+        html = index.read_text(encoding='utf-8')
+        download_link = 'href="../tools/export_study.R"'
+        if download_link not in html:
+            raise ValueError(f'Erwarteter R-Download fehlt in {name}.')
+        html = html.replace(download_link, 'href="./export_study.R"')
+        home = '../' if args.public else '../methodlab-entwurf.html'
+        html = html.replace('class="wordmark" href="#main"', f'class="wordmark" href="{home}"')
+        index.write_text(html, encoding='utf-8')
+        shutil.copyfile(ROOT / name / 'tools/export_study.R', app_dir / 'export_study.R')
     (output / '.nojekyll').write_text('', encoding='utf-8')
     if not args.public:
         lab = ROOT / 'wahlsystemlabor'
@@ -89,8 +92,9 @@ def main():
         offline = offline.replace('href="./bundestag-scrollytelling/"', 'href="./bundestag-scrollytelling/index.html"')
         offline = offline.replace('href="./spatial-models/"', 'href="./spatial-models/index.html"')
         subprocess.run([sys.executable, 'tools/build_standalone.py'], cwd=ROOT / 'cordon-dilemma', check=True)
-        shutil.copyfile(ROOT / 'cordon-dilemma/brandmauer-entwurf.html', cordon / 'entwurf.html')
+        shutil.copyfile(ROOT / 'cordon-dilemma/brandmauer-entwurf.html', output / 'cordon-dilemma/entwurf.html')
         offline = offline.replace('href="./cordon-dilemma/"', 'href="./cordon-dilemma/entwurf.html"')
+        offline = offline.replace('href="./afd-ost-west/"', 'href="./afd-ost-west/index.html"')
         offline = offline.replace('class="wordmark" href="./"', 'class="wordmark" href="./methodlab-entwurf.html"')
         (output / 'methodlab-entwurf.html').write_text(offline, encoding='utf-8')
     print(f'{len(catalog)} Angebote: {output}')

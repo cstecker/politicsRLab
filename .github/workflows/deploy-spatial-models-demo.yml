@@ -9,6 +9,7 @@ on:
       - "wahlsystemlabor/**"
       - "umfragelabor/**"
       - "cordon-dilemma/**"
+      - "afd-ost-west/**"
       - "bundestag-scrollytelling/**"
       - "brand/**"
       - "tools/sync_brand.py"
@@ -68,6 +69,11 @@ jobs:
         run: |
           node --check bundestag-scrollytelling/site/study-data.js
           node --check bundestag-scrollytelling/site/app.js
+
+      - name: Check AfD in Ost und West
+        run: |
+          node --check afd-ost-west/site/app.js
+          node afd-ost-west/tools/check.mjs
 
       - name: Build MethodLab and static apps
         run: python tools/build_teaching_hub.py --public

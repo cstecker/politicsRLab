@@ -1,10 +1,17 @@
 [
   {
+    "id": "afd-ost-west", "title": "Gleiche Einstellungen. Andere Wahl?",
+    "areas": ["deutschland"],
+    "kind": "app", "format": "Interaktives Scrollytelling", "status": "Entwurf", "topic": "AfD · Ost und West · Bundestagswahl 2017",
+    "description": "Warum war der Zweitstimmenanteil der AfD 2017 in Ostdeutschland höher als in Westdeutschland? Untersuchen Sie mit Pesthy, Mader und Schoen, wie verbreitet populistische und nativistische Einstellungen waren und wie eng sie mit der Wahlentscheidung zusammenhingen.",
+    "use": "Selbststudium & Lehre · ca. 20–30 Minuten", "href": "./afd-ost-west/", "action": "Scrollytelling öffnen"
+  },
+  {
     "id": "wahlsystemlabor", "title": "Welches Wahlsystem würden Sie wählen?",
     "areas": ["deutschland", "vergleich"],
     "kind": "app", "format": "Interaktive App", "status": "Entwurf", "topic": "Wahlsysteme · Conjoint",
     "description": "Fünf Paarvergleiche ausprobieren, die Logik von Conjoints entdecken und simulierte Effekte untersuchen.",
-    "use": "Einzeln & Projektion", "href": "./wahlsystemlabor/", "action": "Entwurf ausprobieren", "featured": true
+    "use": "Einzeln & Projektion", "href": "./wahlsystemlabor/", "action": "Entwurf ausprobieren"
   },
   {
     "id": "cordon-dilemma",
