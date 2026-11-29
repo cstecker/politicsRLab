@@ -30,7 +30,10 @@ def card(item):
     if item.get('secondary_href'):
         secondary = f'<a href="{validate_link(item["secondary_href"])}">{e(item["secondary_action"])}</a>'
     draft = ' draft' if item['status'] == 'Entwurf' else ''
-    return f'''<article class="card" data-kind="{e(item['kind'])}" id="app-{e(item['id'])}">
+    areas = item['areas']
+    if not areas or not set(areas) <= {'deutschland', 'vergleich'}:
+        raise ValueError(f"Ungültiges Fachgebiet im Katalog: {item['id']}")
+    return f'''<article class="card" data-kind="{e(item['kind'])}" data-areas="{e(' '.join(areas))}" id="app-{e(item['id'])}">
   <div class="card-top"><span>{e(item['format'])}</span><span class="status{draft}">{e(item['status'])}</span></div>
   <p class="topic">{e(item['topic'])}</p><h3>{e(item['title'])}</h3>
   <p>{e(item['description'])}</p><p class="use">{e(item['use'])}</p>

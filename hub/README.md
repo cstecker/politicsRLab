@@ -2,7 +2,7 @@
 
 **[MethodLab öffnen](https://cstecker.github.io/politicsRLab/)**
 
-Gemeinsamer Einstieg für Apps und R-/Colab-Übungen. Quellen: `catalog.json` (Angebote) und `site/` (Gestaltung, Suche und Filter). Gemeinsame Kopfzeile über `../tools/sync_brand.py`. Keine weiteren Pakete nötig.
+Gemeinsamer Einstieg für Apps und R-/Colab-Übungen. Format, Fachgebiet und Freitextsuche lassen sich kombinieren. Jedes Angebot in `catalog.json` erhält unter `areas` ein oder beide Fachgebiete (`deutschland`, `vergleich`). Die Startseite und das MethodLab-Zeichen liegen in `site/`. Die institutionelle Kopfzeile wird über `../tools/sync_brand.py` gepflegt.
 
 ```powershell
 python tools/sync_brand.py
