@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
-const { FEATURES, makeState, validState, longRows, toCSV } = require('../site/app.js');
+const { FEATURES, MODERATORS, motivationDescription, makeState, validState, longRows, toCSV } = require('../site/app.js');
 const context = { window: {} };
 vm.runInNewContext(fs.readFileSync(path.join(root, 'site/study-data.js'), 'utf8'), context);
 const data = context.window.CORDON_STUDY;
@@ -42,4 +42,16 @@ assert.ok(!JSON.stringify(data).includes('"ResponseId"'), 'Originalkennungen dü
 const html = fs.readFileSync(path.join(root, 'site/index.html'), 'utf8');
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
 assert.equal(new Set(ids).size, ids.length, 'Doppelte HTML-IDs');
-console.log(`OK: ${data.estimates.length} Schätzwerte, ${shares.size} Zustimmungsverteilungen, Paarstruktur, Missingness und Export geprüft.`);
+const moderated = data.estimates.filter(r => r.feature === 'cj_afdtreatment' && r.outcome === 'choice' && r.moderator !== 'none');
+for (const row of moderated) {
+  const description = motivationDescription(row);
+  assert.ok(!description.includes('undefined'), 'Unvollständiger Interpretationskontext');
+  assert.ok(description.includes(MODERATORS[row.moderator].statement), 'Falsche Einstellungsvariable');
+  assert.ok(description.includes(row.category === 'agree' ? 'eher oder voll zustimmen' : 'mit „teils/teils“ antworten'), 'Falsche Gruppenzuordnung');
+  assert.ok(description.includes((row.estimate * 100).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' %'), 'Falscher Prozentwert');
+  assert.ok(description.includes('<strong>') && description.includes('CDU-Gegenprofil'), 'Fehlende Hervorhebung oder Vergleichsbasis');
+}
+const cduNormal = moderated.find(r => r.group === 'cdu' && r.region === 'all' && r.moderator === 'norm' && r.category === 'agree' && r.level === 'keine Zusammenarbeit');
+assert.ok(cduNormal.estimate < .5 && motivationDescription(cduNormal).includes('43,3 %'), 'Auch Auswahlraten unter 50 % müssen korrekt interpretiert werden');
+assert.ok(motivationDescription(cduNormal).includes('CDU-Wahlabsicht') && motivationDescription(cduNormal).includes('keinerlei Zusammenarbeit mit der AfD will'));
+console.log(`OK: ${data.estimates.length} Schätzwerte, ${shares.size} Zustimmungsverteilungen, Paarstruktur, Missingness, Export und ${moderated.length} substantielle Interpretationen geprüft.`);

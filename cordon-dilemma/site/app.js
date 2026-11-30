@@ -21,12 +21,25 @@
   const AGREEMENT = ['stimme überhaupt nicht zu', 'stimme eher nicht zu', 'teils/teils', 'stimme eher zu', 'stimme voll zu'];
   const AGREE_COLORS = ['#f2d35d', '#f6e9a9', '#b9c3cb', '#5287b3', '#194d77'];
   const GROUPS = { all: 'Alle Befragten', leftbloc: 'SPD, Grüne und Linke', cdu: 'CDU-Wählerschaft', afd: 'AfD-Wählerschaft' };
+  const MODERATORS = {
+    norm: { other: 'AfD nicht als normale Partei behandeln', agree: 'AfD als normale Partei behandeln', statement: 'Man sollte die AfD wie eine ganz normale Partei behandeln.' },
+    migration: { other: 'Flüchtlingszuzug nicht einschränken', agree: 'Flüchtlingszuzug einschränken', statement: 'Der Zuzug von Flüchtlingen und Asylbewerbern sollte eingeschränkt werden.' }
+  };
   const PARTY_NAMES = { cdu: 'CDU', afd: 'AfD', bsw: 'BSW', pds: 'Die Linke', gru: 'Die Grünen', spd: 'SPD', fdp: 'FDP' };
   const PARTY_COLORS = { cdu: '#242424', afd: '#007db7', bsw: '#83245f', pds: '#c1277d', gru: '#378138', spd: '#c3323a', fdp: '#c3a800' };
   const STORE_KEY = 'methodlab-cordon-v1';
   const number = value => Number(value).toLocaleString('de-DE');
   const percent = value => (value * 100).toLocaleString('de-DE', { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + ' %';
   const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+
+  function motivationDescription(row) {
+    const electorate = { leftbloc: 'Wahlabsicht für SPD, Grüne oder Linke', cdu: 'CDU-Wahlabsicht', afd: 'AfD-Wahlabsicht' }[row.group];
+    const region = { all: '', east: ' aus Sachsen und Thüringen', west: ' aus Westdeutschland' }[row.region];
+    const attitude = row.category === 'agree' ? 'eher oder voll zustimmen' : 'nicht zustimmen oder mit „teils/teils“ antworten';
+    const feature = FEATURES.find(f => f.key === 'cj_afdtreatment');
+    const position = ['keinerlei Zusammenarbeit mit der AfD will', 'bei CDU-Anträgen auch mit der AfD abstimmen würde', 'auch bei AfD-Anträgen mit der AfD abstimmen würde', 'mit der AfD eine Koalition bilden würde'][feature.levels.indexOf(row.level)];
+    return `<p>Unter <strong>Befragten mit ${esc(electorate + region)}</strong>, die der Aussage <strong>„${esc(MODERATORS[row.moderator].statement)}“</strong> ${attitude}, wurde ein <strong>CDU-Profil</strong>, das <strong>${esc(position)}</strong>, mit einer Wahrscheinlichkeit von <strong>${percent(row.estimate)}</strong> gegenüber dem jeweils angebotenen CDU-Gegenprofil gewählt.</p><p>Gemittelt über die zufällig variierten übrigen Profileigenschaften und Gegenprofile. <strong>95%-Konfidenzintervall: ${percent(row.lower)} bis ${percent(row.upper)}.</strong></p>`;
+  }
 
   function randomProfile(random = Math.random) {
     return Object.fromEntries(FEATURES.map(f => [f.key, f.levels[Math.floor(random() * f.levels.length)]]));
@@ -54,7 +67,7 @@
     return '\ufeff' + [keys.map(quote).join(','), ...rows.map(r => keys.map(k => quote(r[k])).join(','))].join('\r\n');
   }
   // Die reinen Funktionen dienen auch dem lokalen Design- und Datencheck.
-  if (typeof module !== 'undefined' && module.exports) module.exports = { FEATURES, ITEMS, makeState, randomProfile, validState, longRows, toCSV };
+  if (typeof module !== 'undefined' && module.exports) module.exports = { FEATURES, ITEMS, MODERATORS, motivationDescription, makeState, randomProfile, validState, longRows, toCSV };
   if (typeof document === 'undefined') return;
   const $ = selector => document.querySelector(selector);
   const $$ = selector => [...document.querySelectorAll(selector)];
@@ -149,7 +162,7 @@
     return `<text class="${className}" x="${x}" y="${y}" font-size="${size}">${lines.map((line, i) => `<tspan x="${x}" dy="${i ? 15 : 0}">${esc(line)}</tspan>`).join('')}</text>`;
   }
   let chartId = 0;
-  function drawChart(host, rows, { outcome = 'choice', compare = null, baseline = null } = {}) {
+  function drawChart(host, rows, { outcome = 'choice', compare = null, baseline = null, compareLabels = null, describe = null } = {}) {
     if (!rows.length) { host.innerHTML = '<p class="plot-empty">Für diese Kombination liegen keine Schätzwerte vor.</p>'; return; }
     const width = Math.max(285, Math.min(850, host.clientWidth || 500));
     const mobile = width < 420;
@@ -164,20 +177,61 @@
     const plotBottom = height - bottom;
     const valueLabel = v => outcome === 'rating' ? v.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : percent(v);
     const titleId = 'chart-title-' + (++chartId);
-    let svg = `<svg xmlns="http://www.w3.org/2000/svg" class="chart-svg" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="${titleId}"><title id="${titleId}">${outcome === 'rating' ? 'Mittlere Profilbewertungen' : 'Marginal Means der Profilauswahl'} mit 95%-Konfidenzintervallen</title><desc>${esc(rows.map((r, i) => `${r.level}: ${valueLabel(r.estimate)}, 95%-Intervall ${valueLabel(r.lower)} bis ${valueLabel(r.upper)}${compare ? '; Zustimmung: ' + valueLabel(compare[i].estimate) : ''}`).join('. '))}</desc>`;
+    const descriptions = [];
+    let svg = `<svg xmlns="http://www.w3.org/2000/svg" class="chart-svg" viewBox="0 0 ${width} ${height}" role="${describe ? 'group' : 'img'}" aria-labelledby="${titleId}"><title id="${titleId}">${outcome === 'rating' ? 'Mittlere Profilbewertungen' : 'Marginal Means der Profilauswahl'} mit 95%-Konfidenzintervallen</title><desc>${esc(rows.map((r, i) => `${r.level}: ${compareLabels ? compareLabels[0] + ': ' : ''}${valueLabel(r.estimate)}, 95%-Intervall ${valueLabel(r.lower)} bis ${valueLabel(r.upper)}${compare ? '; ' + (compareLabels?.[1] || 'Vergleichsgruppe') + ': ' + valueLabel(compare[i].estimate) + ', 95%-Intervall ' + valueLabel(compare[i].lower) + ' bis ' + valueLabel(compare[i].upper) : ''}`).join('. '))}</desc>`;
     ticks.forEach(tick => { svg += `<line x1="${x(tick)}" x2="${x(tick)}" y1="${plotTop}" y2="${plotBottom}" stroke="${tick === (outcome === 'rating' ? 0 : .5) ? '#91a4b3' : '#e8edf1'}" ${tick === (outcome === 'rating' ? 0 : .5) ? 'stroke-dasharray="4 4"' : ''}/><text x="${x(tick)}" y="${height - 20}" font-size="10" text-anchor="middle">${outcome === 'rating' ? String(tick).replace('.', ',') : Math.round(tick * 100) + ' %'}</text>`; });
     if (baseline !== null) svg += `<line x1="${x(baseline)}" x2="${x(baseline)}" y1="${plotTop}" y2="${plotBottom}" stroke="#667e8c" stroke-dasharray="2 3" stroke-width="2"/>`;
     rows.forEach((row, i) => {
       const labelY = top + i * rowHeight + (mobile ? 8 : rowHeight / 2 - (wrap(row.level, 28).length - 1) * 7);
-      const y = top + i * rowHeight + (mobile ? rowHeight - 15 : rowHeight / 2);
+      const y = top + i * rowHeight + (mobile ? rowHeight - (compare ? 27 : 15) : rowHeight / 2);
       svg += svgText(row.level, mobile ? 0 : 0, labelY, mobile ? 42 : Math.max(20, Math.floor(left / 6.5)), 'row-label', mobile ? 11 : 12);
-      const marks = compare ? [[row, '#005aa9', y - 8], [compare[i], '#ae6000', y + 8]] : [[row, '#005aa9', y]];
+      const marks = compare ? [[row, '#005aa9', y - 12], [compare[i], '#ae6000', y + 12]] : [[row, '#005aa9', y]];
       marks.forEach(([r, color, cy]) => {
+        if (describe) {
+          descriptions.push(describe(r));
+          svg += `<g class="chart-point" tabindex="0" role="img" data-point="${descriptions.length - 1}"><rect x="${left}" y="${cy - 12}" width="${width - left}" height="24" fill="transparent"/>`;
+        }
         svg += `<line x1="${x(r.lower)}" x2="${x(r.upper)}" y1="${cy}" y2="${cy}" stroke="${color}" stroke-width="2"/><line x1="${x(r.lower)}" x2="${x(r.lower)}" y1="${cy - 4}" y2="${cy + 4}" stroke="${color}"/><line x1="${x(r.upper)}" x2="${x(r.upper)}" y1="${cy - 4}" y2="${cy + 4}" stroke="${color}"/><circle cx="${x(r.estimate)}" cy="${cy}" r="4" fill="${color}"/><text x="${width - 2}" y="${cy + 4}" text-anchor="end" font-size="11" class="estimate-label">${esc(valueLabel(r.estimate))}</text>`;
+        if (describe) svg += '</g>';
       });
     });
     svg += `<text x="${(left + right) / 2}" y="${height - 2}" text-anchor="middle" font-size="10">${outcome === 'rating' ? 'Bewertung (−5 bis +5)' : 'Auswahlwahrscheinlichkeit'}</text></svg>`;
     host.innerHTML = svg;
+    if (describe) setupChartTooltip(host, descriptions);
+  }
+
+  function setupChartTooltip(host, descriptions) {
+    const tooltip = document.createElement('div');
+    tooltip.className = 'chart-tooltip'; tooltip.setAttribute('role', 'tooltip'); tooltip.hidden = true;
+    host.append(tooltip);
+    let hideTimer;
+    const cancelHide = () => clearTimeout(hideTimer);
+    const hide = () => { cancelHide(); tooltip.hidden = true; };
+    const show = point => {
+      cancelHide();
+      tooltip.innerHTML = descriptions[Number(point.dataset.point)]; tooltip.hidden = false;
+      const viewportWidth = document.documentElement.clientWidth;
+      tooltip.style.maxWidth = viewportWidth - 24 + 'px';
+      const rect = point.getBoundingClientRect();
+      const box = tooltip.getBoundingClientRect();
+      const hostRect = host.getBoundingClientRect();
+      tooltip.style.left = Math.max(12, Math.min(rect.left, viewportWidth - box.width - 12)) - hostRect.left + 'px';
+      const below = rect.bottom + 10;
+      tooltip.style.top = Math.max(12, Math.min(below + box.height <= innerHeight - 12 ? below : rect.top - box.height - 10, innerHeight - box.height - 12)) - hostRect.top + 'px';
+    };
+    host.querySelectorAll('.chart-point').forEach(point => {
+      // Dieselbe Interpretation ist ohne Maus über Tastatur und Screenreader erreichbar.
+      const text = document.createElement('div'); text.innerHTML = descriptions[Number(point.dataset.point)];
+      point.setAttribute('aria-label', [...text.children].map(p => p.textContent).join(' '));
+      point.addEventListener('pointerenter', () => show(point));
+      point.addEventListener('pointerleave', () => { hideTimer = setTimeout(hide, 180); });
+      point.addEventListener('focus', () => show(point));
+      point.addEventListener('blur', hide);
+      point.addEventListener('click', () => { point.focus({ preventScroll: true }); show(point); });
+    });
+    tooltip.addEventListener('pointerenter', cancelHide);
+    tooltip.addEventListener('pointerleave', hide);
+    host.onkeydown = event => { if (event.key === 'Escape') hide(); };
   }
   let resultGroup = 'all';
   function renderResult(group = resultGroup) {
@@ -207,8 +261,12 @@
     const group = $('#motive-group').value, moderator = $('#motive-kind').value, region = $('#motive-region').value;
     const other = selectEstimates({ group, moderator, region, category: 'other' });
     const agree = selectEstimates({ group, moderator, region, category: 'agree' });
-    drawChart($('#motivation-chart'), other, { compare: agree });
-    $('#motivation-n').textContent = `95%-Konfidenzintervalle, nach Person geclustert. Keine Zustimmung: ${number(other[0]?.n_people || 0)} Personen. Zustimmung: ${number(agree[0]?.n_people || 0)} Personen. Region bezieht sich auf den Wohnort, nicht auf das Profil. Unterschiede zwischen Punkten sind deskriptiv; hier wird kein Signifikanztest der Gruppendifferenz dargestellt.`;
+    const labels = MODERATORS[moderator];
+    $('#motive-label-other').textContent = labels.other;
+    $('#motive-label-agree').textContent = labels.agree;
+    drawChart($('#motivation-chart'), other, { compare: agree, compareLabels: [labels.other, labels.agree], describe: motivationDescription });
+    $('#motivation-n').textContent = `95%-Konfidenzintervalle, nach Person geclustert. ${labels.other}: ${number(other[0]?.n_people || 0)} Personen. ${labels.agree}: ${number(agree[0]?.n_people || 0)} Personen. Region bezieht sich auf den Wohnort, nicht auf das Profil. Unterschiede zwischen Punkten sind deskriptiv; hier wird kein Signifikanztest der Gruppendifferenz dargestellt.`;
+    $('#motivation-faq-example').innerHTML = other.length && agree.length ? `Für <strong>„keine Zusammenarbeit“</strong> sind es in der aktuellen Auswahl <strong>${percent(other[0].estimate)}</strong> in der Gruppe <strong>„${esc(labels.other)}“</strong> und <strong>${percent(agree[0].estimate)}</strong> in der Gruppe <strong>„${esc(labels.agree)}“</strong>. Die Nenner sind jeweils die gezeigten Profile mit dieser Position innerhalb der betreffenden Einstellungsgruppe.` : 'Für die aktuelle Auswahl liegen keine Schätzwerte vor.';
   }
   function renderAllCharts() { if (!state.unlocked) return; renderResult(); renderExplorer(); renderAgreement(); renderMotivation(); renderMethod(methodStep); }
 
@@ -279,7 +337,8 @@
     }, { rootMargin: '-10% 0px -65% 0px' });
     chapters.forEach(a => { const section = document.querySelector(a.hash); if (section) observer.observe(section); a.addEventListener('click', e => { if (!state.unlocked && ['#daten', '#methode', '#ergebnisse', '#reflexion'].includes(a.hash)) { e.preventDefault(); $('#analysis-gate').scrollIntoView({ behavior: 'smooth' }); } }); });
     let ticking = false;
-    window.addEventListener('scroll', () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { const max = document.documentElement.scrollHeight - innerHeight; $('#reading-progress').style.width = (max > 0 ? scrollY / max * 100 : 0) + '%'; ticking = false; }); }, { passive: true });
+    window.addEventListener('scroll', () => { if (!document.activeElement?.closest('.chart-point')) $$('.chart-tooltip').forEach(t => { t.hidden = true; }); if (ticking) return; ticking = true; requestAnimationFrame(() => { const max = document.documentElement.scrollHeight - innerHeight; $('#reading-progress').style.width = (max > 0 ? scrollY / max * 100 : 0) + '%'; ticking = false; }); }, { passive: true });
+    document.addEventListener('pointerdown', event => { if (!event.target.closest('.chart-point, .chart-tooltip')) $$('.chart-tooltip').forEach(t => { t.hidden = true; }); });
     $$('.scrolly').forEach(el => el.classList.add('mobile-sticky'));
   }
 

@@ -63,3 +63,9 @@ Prüfung dieser Überarbeitung: Syntax- und vorhandene Datenchecks erfolgreich; 
 ## Veröffentlichung über MethodLab
 
 Der gemeinsame Build `python tools/build_teaching_hub.py --public` liefert die Webquellen unter `/politicsRLab/cordon-dilemma/` aus und ergänzt den R-Download im App-Verzeichnis. Die portable Einzeldatei bleibt eine lokal erzeugte Ausgabe. Der MethodLab-Katalog enthält den Entwurf als interaktives Scrollytelling. Der bestehende Workflow prüft Branding, JavaScript und die Aggregate vor dem gemeinsamen Deployment. Die Freigabe umfasst keine Forschungs-Einzelantworten oder gemeinsame Kurserhebung.
+
+## Verständlichere Abbildungen 6–7 vom 30.11.2026
+
+Die Legenden benennen die jeweilige Haltung direkt (Normalbehandlung der AfD bzw. Einschränkung des Flüchtlingszuzugs). Ein Hinweis hält die ursprüngliche Kodierung sichtbar: Die verneinte Kategorie enthält auch „teils/teils“, die bejahte Kategorie Zustimmung eher/voll. Punkte erläutern per Maus, Tastaturfokus oder Antippen die ausgewählte Wählerschaft, Region, Einstellungsgruppe, Profilposition, Auswahlwahrscheinlichkeit und das Konfidenzintervall; zentrale Variablen sind hervorgehoben. Die aufklappbare FAQ erklärt die getrennten Nenner und aktualisiert ihr Zahlenbeispiel mit den Filtern. Daten, Fallauswahl, Schätzverfahren, Skalen und funktionale Farben bleiben erhalten.
+
+Prüfung: JavaScript-Syntax, vorhandene Datenchecks und Interpretationen aller 144 moderierten Kooperations-Schätzwerte; sichtbare Kontrolle der Legenden, Gruppenwechsel, FAQ und Punktinterpretationen auf Desktop sowie bei 390 × 844 Pixeln. Veröffentlichung weiterhin über den bestehenden MethodLab-Workflow.
